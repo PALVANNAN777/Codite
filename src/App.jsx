@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 
 const BOOKINGS_KEY = "sprouts-land-bookings";
+const ASSET_BASE = `${import.meta.env.BASE_URL}assets/`;
 
 const characters = [
-  { name: "Pink", color: "#f29ab5", shadow: "#bc587b", accent: "#ffcfdb", detail: "A bright little optimist who finds wonder in every wildflower.", item: "flower" },
-  { name: "Light Blue", color: "#87c9e8", shadow: "#458eaf", accent: "#c5efff", detail: "A gentle daydreamer who knows every quiet stream by heart.", item: "leaf" },
-  { name: "Black", color: "#41444c", shadow: "#242932", accent: "#a7e2bb", detail: "A thoughtful night-owl with a soft spot for tiny things.", item: "mushroom" },
-  { name: "Yellow", color: "#f5cf62", shadow: "#c18a32", accent: "#fff1a6", detail: "A sunny explorer who is always first to say hello.", item: "star" },
-  { name: "Rainbow", color: "#d8a8ed", shadow: "#9263bd", accent: "#fff0a5", detail: "A little bit of every color, and a whole lot of magic.", item: "rainbow" }
+  { name: "Pink", color: "#f29ab5", shadow: "#bc587b", accent: "#ffcfdb", detail: "A bright little optimist who finds wonder in every wildflower.", item: "flower", asset: "lily", sheetHeight: 469 },
+  { name: "Light Blue", color: "#87c9e8", shadow: "#458eaf", accent: "#c5efff", detail: "A gentle daydreamer who knows every quiet stream by heart.", item: "leaf", asset: "bob", sheetHeight: 470 },
+  { name: "Black", color: "#41444c", shadow: "#242932", accent: "#a7e2bb", detail: "A thoughtful night-owl with a soft spot for tiny things.", item: "mushroom", asset: "bat", sheetHeight: 516 },
+  { name: "Yellow", color: "#f5cf62", shadow: "#c18a32", accent: "#fff1a6", detail: "A sunny explorer who is always first to say hello.", item: "star", asset: "honey", sheetHeight: 454 },
+  { name: "Rainbow", color: "#d8a8ed", shadow: "#9263bd", accent: "#fff0a5", detail: "A little bit of every color, and a whole lot of magic.", item: "rainbow", asset: "twinkle", sheetHeight: 474 }
 ];
 
 const features = [
@@ -18,17 +19,24 @@ const features = [
 ];
 
 const environments = [
-  { name: "Sunpetal Meadow", mood: "Warm • Welcoming", text: "A bright, breezy place to meet your new friends and make the first little footprints.", scene: "meadow" },
-  { name: "Mosswood Hollow", mood: "Quiet • Curious", text: "Wander beneath leafy canopies where mushrooms glow and the forest keeps gentle secrets.", scene: "forest" },
-  { name: "Ribbonbrook", mood: "Fresh • Playful", text: "Follow the sparkling stream over stepping stones and listen to the water hum.", scene: "brook" },
-  { name: "Starfall Ridge", mood: "Dreamy • Peaceful", text: "Climb above the clouds for a twinkling sky, a soft breeze, and a little stargazing.", scene: "ridge" }
+  { name: "Sunpetal Meadow", mood: "Warm • Welcoming", text: "A bright, breezy place to meet your new friends and make the first little footprints.", scene: "meadow", asset: "environment-01.png" },
+  { name: "Mosswood Hollow", mood: "Quiet • Curious", text: "Wander beneath leafy canopies where mushrooms glow and the forest keeps gentle secrets.", scene: "forest", asset: "environment-02.png" },
+  { name: "Harvest Fields", mood: "Fresh • Flourishing", text: "Follow winding farm paths through a peaceful patchwork of growing fields and streams.", scene: "meadow", asset: "environment-03.png" },
+  { name: "Moonlit Lake", mood: "Dreamy • Peaceful", text: "Settle beside still waters under a dusky sky and listen to the evening settle in.", scene: "ridge", asset: "environment-04.png" }
 ];
 
 const gallery = [
-  { title: "A new little beginning", scene: "meadow" },
-  { title: "The path through Mosswood", scene: "forest" },
-  { title: "A splash of adventure", scene: "brook" },
-  { title: "Under a blanket of stars", scene: "ridge" }
+  { title: "A new little beginning", scene: "meadow", asset: "gameplay-01.png", alt: "Pink and Light Blue tending a garden in the game" },
+  { title: "A little harvest", scene: "meadow", asset: "gameplay-02.png", alt: "Friends planting seeds and caring for garden beds" },
+  { title: "Twilight gathering", scene: "ridge", asset: "gameplay-03.png", alt: "Rainbow and Black gathering glowing sprouts at night" },
+  { title: "A place to call home", scene: "meadow", asset: "gameplay-04.png", alt: "Friends building a greenhouse in their new land" }
+];
+
+const promotionalArtwork = [
+  { src: "promo/frame-1.png", title: "A garden grown with kindness", alt: "The friends tending a flourishing garden at sunset" },
+  { src: "promo/frame-2.png", title: "A world full of little wonders", alt: "Five friends exploring a path through their pixel-art world" },
+  { src: "promo/frame-3.png", title: "Together beneath the old tree", alt: "The five friends gathered beneath a glowing tree at night" },
+  { src: "promo/frame-4.png", title: "Follow the winding path", alt: "The five friends walking together through a bright meadow" }
 ];
 
 const navigationLinks = [
@@ -83,6 +91,12 @@ function Logo({ small = false }) {
   );
 }
 
+function OfficialArtwork({ src, alt, className, fallback, loading = "lazy", fetchPriority }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return fallback || null;
+  return <img key={src} className={className} src={`${ASSET_BASE}${src}`} alt={alt} loading={loading} fetchPriority={fetchPriority} decoding="async" onError={() => setFailed(true)} />;
+}
+
 function Scene({ kind = "meadow", className = "" }) {
   const night = kind === "ridge";
   const ground = kind === "brook" ? "#77b887" : kind === "forest" ? "#78a878" : night ? "#58765e" : "#8fc17d";
@@ -106,7 +120,7 @@ function Scene({ kind = "meadow", className = "" }) {
   );
 }
 
-function GameplayScreen({ kind }) {
+function GameplayScreenFallback({ kind }) {
   const night = kind === "ridge";
   const water = kind === "brook";
   const sky = night ? "#445a76" : kind === "forest" ? "#a5c9a5" : "#b9d9c6";
@@ -140,7 +154,11 @@ function GameplayScreen({ kind }) {
   );
 }
 
-function PixelSprite({ character, pose = "Front" }) {
+function GameplayScreen({ item }) {
+  return <OfficialArtwork src={`gameplay/${item.asset}`} alt={item.alt} className="gameplay-screen pixel" fallback={<GameplayScreenFallback kind={item.scene} />} />;
+}
+
+function PixelSpriteFallback({ character, pose = "Front" }) {
   const c = characters.find((item) => item.name === character) || characters[0];
   const side = pose === "Side";
   const walk = pose === "Walk";
@@ -172,6 +190,22 @@ function PixelSprite({ character, pose = "Front" }) {
   );
 }
 
+function PixelSprite({ character, pose = "Front" }) {
+  const c = characters.find((item) => item.name === character) || characters[0];
+  const [failed, setFailed] = useState(false);
+  if (failed) return <PixelSpriteFallback character={character} pose={pose} />;
+  return (
+    <div
+      className={`sprite sprite-enter pixel ${pose === "Walk" ? "sprite-walking" : ""}`}
+      style={{ "--sprite-ratio": `448 / ${c.sheetHeight}`, "--pose-index": ["Front", "Side", "Walk"].indexOf(pose) }}
+      role="img"
+      aria-label={`${c.name}, ${pose.toLowerCase()} pose`}
+    >
+      <img className="sprite-sheet pixel" src={`${ASSET_BASE}characters/${c.asset}.png`} alt="" draggable="false" decoding="async" onError={() => setFailed(true)} />
+    </div>
+  );
+}
+
 function FeatureArt({ type }) {
   if (type === "friends") return <svg viewBox="0 0 80 68" className="pixel feature-art" aria-hidden="true"><rect x="7" y="19" width="24" height="24" fill="#ef9db4" /><rect x="3" y="25" width="32" height="13" fill="#ef9db4" /><rect x="12" y="26" width="4" height="6" fill="#32483a" /><rect x="23" y="26" width="4" height="6" fill="#32483a" /><rect x="46" y="14" width="27" height="29" fill="#83c7e2" /><rect x="41" y="22" width="36" height="15" fill="#83c7e2" /><rect x="51" y="24" width="4" height="6" fill="#32483a" /><rect x="64" y="24" width="4" height="6" fill="#32483a" /><rect x="20" y="49" width="39" height="5" fill="#63966b" /><rect x="28" y="41" width="5" height="11" fill="#63966b" /><rect x="52" y="40" width="5" height="13" fill="#63966b" /></svg>;
   if (type === "grow") return <svg viewBox="0 0 80 68" className="pixel feature-art" aria-hidden="true"><rect x="20" y="42" width="42" height="17" fill="#bd8353" /><rect x="14" y="38" width="54" height="8" fill="#d5a06b" /><rect x="38" y="22" width="5" height="17" fill="#5b9e65" /><rect x="43" y="20" width="17" height="8" fill="#80bf77" /><rect x="25" y="27" width="15" height="8" fill="#97cc79" /><rect x="30" y="14" width="9" height="9" fill="#f4d36d" /><rect x="25" y="19" width="18" height="5" fill="#f4d36d" /></svg>;
@@ -185,6 +219,7 @@ function App() {
   const [walking, setWalking] = useState(false);
   const [reaction, setReaction] = useState("");
   const [environment, setEnvironment] = useState(0);
+  const [promoIndex, setPromoIndex] = useState(0);
   const [lightbox, setLightbox] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("");
@@ -363,16 +398,20 @@ function App() {
           <div className="hero-copy">
             <p className="eyebrow"><span className="eyebrow-dot" /> A cozy adventure by Mosslight Studio</p>
             <h1>Small sprouts.<br /><span>Big wonder.</span></h1>
-            <div className="hero-logo"><Logo /></div>
+            <div className="hero-logo"><OfficialArtwork src="logo/game-logo.png" alt="Sprouts and Lands" className="hero-logo-image" fallback={<Logo />} loading="eager" /></div>
             <p className="hero-description">Find your way through a world that grows with every little act of kindness.</p>
             <div className="hero-meta"><span>FREE TO PLAY</span><i /> 24 Feb 2027 <i /> 3:30 PM IST</div>
             <div className="hero-platforms">Coming to Steam &amp; Epic Games Store</div>
             <div className="hero-actions"><a className="button button-primary" href="#about">Explore the game <span>↓</span></a><a className="button button-outline" href="#prebook">Pre-book now <span>↗</span></a></div>
           </div>
           <div className="hero-art-wrap">
-            <div className="hero-sticker">A little<br />magic grows<br />everywhere</div>
-            <Scene kind="meadow" className="hero-art" />
-            <div className="art-caption"><span className="caption-sparkle">✦</span> YOUR NEXT FAVOURITE LITTLE PLACE <span className="caption-sparkle">✦</span></div>
+            <OfficialArtwork key={promotionalArtwork[promoIndex].src} src={promotionalArtwork[promoIndex].src} alt={promotionalArtwork[promoIndex].alt} className="hero-art pixel" fallback={<Scene kind="meadow" className="hero-art" />} loading="eager" fetchPriority="high" />
+            <div className="art-caption">
+              <span className="promo-art-title" aria-live="polite">{promotionalArtwork[promoIndex].title}</span>
+              <div className="promo-dots" role="group" aria-label="Promotional artwork">
+                {promotionalArtwork.map((artwork, index) => <button key={artwork.src} type="button" aria-label={`Show artwork ${index + 1}: ${artwork.title}`} aria-pressed={promoIndex === index} className={promoIndex === index ? "active" : ""} onClick={() => setPromoIndex(index)} />)}
+              </div>
+            </div>
           </div>
           <div className="hero-bottom"><span>SCROLL TO WANDER</span><span className="scroll-line" /><span>01 — 05</span></div>
         </section>
@@ -383,7 +422,7 @@ function App() {
             <h2>Welcome to a world<br />that <em>blooms</em> with you.</h2>
           </div>
           <div className="about-grid">
-            <div className="about-art-card"><Scene kind="forest" className="about-art" /><div className="little-note"><span>✿</span><span>Take it slow.<br />The good things grow.</span></div></div>
+            <div className="about-art-card"><OfficialArtwork src="environments/environment-01.png" alt="A sunlit meadow with a large tree, winding trails and a stream" className="about-art pixel" fallback={<Scene kind="forest" className="about-art" />} /><div className="little-note"><span>✿</span><span>Take it slow.<br />The good things grow.</span></div></div>
             <div className="about-copy">
               <span className="label-pill">YOUR LITTLE CORNER OF CALM</span>
               <p>Somewhere beyond the old forest path is a quiet land waiting to feel alive again. Here, you’ll plant tiny seeds, follow winding trails, and find the kind of magic that lives in the everyday.</p>
@@ -429,13 +468,13 @@ function App() {
           <div className="world-heading"><div className="section-heading"><p className="eyebrow">A whole world in little pixels</p><h2>Every path leads<br />somewhere <em>lovely.</em></h2></div><p>Four corners of a growing land, each with its own pace, little surprises, and reasons to stay awhile.</p></div>
           <div className="world-content">
             <div className="environment-list" role="group" aria-label="Explore environments">{environments.map((place, index) => <button key={place.name} type="button" aria-pressed={environment === index} className={`environment-tab ${environment === index ? "active" : ""}`} onClick={() => setEnvironment(index)}><span className="env-index">0{index + 1}</span><span><b>{place.name}</b><small>{place.mood}</small></span><span className="env-arrow" aria-hidden="true">↗</span></button>)}</div>
-            <div className="environment-preview" aria-live="polite"><Scene key={environments[environment].scene} kind={environments[environment].scene} className="environment-art" /><div className="environment-caption"><span className="label-pill">{environments[environment].mood}</span><h3>{environments[environment].name}</h3><p>{environments[environment].text}</p></div></div>
+            <div className="environment-preview" aria-live="polite"><OfficialArtwork key={environments[environment].asset} src={`environments/${environments[environment].asset}`} alt={`${environments[environment].name} environment artwork`} className="environment-art pixel" fallback={<Scene kind={environments[environment].scene} className="environment-art" />} /><div className="environment-caption"><span className="label-pill">{environments[environment].mood}</span><h3>{environments[environment].name}</h3><p>{environments[environment].text}</p></div></div>
           </div>
         </section>
 
         <section className="gallery-section section-pad" id="gallery">
           <div className="gallery-heading"><div className="section-heading"><p className="eyebrow">A peek through the leaves</p><h2>Little moments,<br /><em>kept forever.</em></h2></div><p>Tap a snapshot to take a closer look.<br />There’s always something lovely to find.</p></div>
-          <div className="gallery-grid">{gallery.map((item, index) => <button type="button" className={`gallery-card gallery-card-${index + 1}`} key={item.title} onClick={() => setLightbox(index)} aria-label={`Open gameplay screenshot: ${item.title}`}><span className="gallery-frame"><GameplayScreen kind={item.scene} /><span className="gallery-open" aria-hidden="true">↗</span></span><span className="gallery-label"><b>0{index + 1}</b>{item.title}</span></button>)}</div>
+          <div className="gallery-grid">{gallery.map((item, index) => <button type="button" className={`gallery-card gallery-card-${index + 1}`} key={item.title} onClick={() => setLightbox(index)} aria-label={`Open gameplay screenshot: ${item.title}`}><span className="gallery-frame"><GameplayScreen item={item} /><span className="gallery-open" aria-hidden="true">↗</span></span><span className="gallery-label"><b>0{index + 1}</b>{item.title}</span></button>)}</div>
         </section>
 
         <section className="release-section section-pad" id="release">
@@ -466,7 +505,7 @@ function App() {
         <div className="footer-bottom"><span>© 2026 Mosslight Studio. Made with a little bit of magic.</span><span>FREE TO PLAY <i /> 24 FEB 2027 <i /> STEAM + EPIC <i /> SINGLE PLAYER</span><a href="#home">BACK TO THE TOP ↑</a></div>
       </footer>
 
-      {lightbox !== null && <div className="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" tabIndex={-1} onClick={(event) => { if (event.target === event.currentTarget) setLightbox(null); }}><button ref={lightboxCloseRef} type="button" className="lightbox-close" onClick={() => setLightbox(null)} aria-label="Close gallery">×</button><button type="button" className="lightbox-nav lightbox-prev" onClick={() => setLightbox((lightbox - 1 + gallery.length) % gallery.length)} aria-label="Previous image">←</button><div className="lightbox-content"><div className="lightbox-image"><GameplayScreen kind={gallery[lightbox].scene} /></div><div className="lightbox-caption"><span>0{lightbox + 1} / 0{gallery.length}</span><b id="lightbox-title">{gallery[lightbox].title}</b></div></div><button type="button" className="lightbox-nav lightbox-next" onClick={() => setLightbox((lightbox + 1) % gallery.length)} aria-label="Next image">→</button></div>}
+      {lightbox !== null && <div className="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" tabIndex={-1} onClick={(event) => { if (event.target === event.currentTarget) setLightbox(null); }}><button ref={lightboxCloseRef} type="button" className="lightbox-close" onClick={() => setLightbox(null)} aria-label="Close gallery">×</button><button type="button" className="lightbox-nav lightbox-prev" onClick={() => setLightbox((lightbox - 1 + gallery.length) % gallery.length)} aria-label="Previous image">←</button><div className="lightbox-content"><div className="lightbox-image"><GameplayScreen item={gallery[lightbox]} /></div><div className="lightbox-caption"><span>0{lightbox + 1} / 0{gallery.length}</span><b id="lightbox-title">{gallery[lightbox].title}</b></div></div><button type="button" className="lightbox-nav lightbox-next" onClick={() => setLightbox((lightbox + 1) % gallery.length)} aria-label="Next image">→</button></div>}
     </>
   );
 }

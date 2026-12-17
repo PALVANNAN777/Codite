@@ -48,7 +48,14 @@ No hosting or repository has been configured yet.
 
 ## Artwork and fonts
 
-No `SPROUTS AND LANDS - ASSETS` folder or official asset files were present in the project or the checked Downloads, Documents, Desktop, and OneDrive locations. The site uses custom inline SVG artwork as a fallback. Font stacks follow the requested Minecraft / Press Start 2P and SM Serif Text / Lora references.
+The official asset pack is integrated into the site:
+
+- The official game logo and all four promotional landscapes are used in the hero. Select the artwork markers to browse the scenes.
+- Five official character sprite sheets provide Front, Side, and Walk poses for the companion showcase.
+- All four official environment illustrations and portrait gameplay screenshots appear in their interactive sections and gallery lightbox.
+- Theme accents use moss-green and wheat-gold swatches from the official color palette.
+- The Minecraft and DM Serif Text font files are included locally in `src/assets/fonts`; the site does not need a third-party font request.
+- Original inline SVG illustrations remain as graceful fallbacks for unavailable scenery and gameplay images. Feature icons and the small navigation mark remain custom SVGs.
 
 ## Pre-booking data
 
